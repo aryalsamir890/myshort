@@ -1,0 +1,304 @@
+{%load static%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyShort - URL Shortener</title>
+  <style>
+
+     #logout-btn {
+    padding: 8px 16px;
+    border: 1px solid #d93025;
+    border-radius: 6px;
+    background: transparent;
+    color: #d93025;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  #logout-btn:hover {
+    background: #d93025;
+    color: #fff;
+  }
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --bg: #f3f4f6;
+    --text: #111827;
+    --muted: #6b7280;
+    --error: #d93025;
+    --success: #188038;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---------- header ---------- */
+  header {
+    background: #fff;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 1.4rem;
+    color: var(--primary);
+  }
+
+  nav {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  nav a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+
+  nav a:hover { color: var(--primary); }
+
+  /* ---------- main ---------- */
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 48px 16px;
+    text-align: center;
+  }
+
+  main h2 {
+    font-size: 1.9rem;
+    margin: 0 0 8px;
+  }
+
+  main > p {
+    color: var(--muted);
+    margin: 0 0 28px;
+  }
+
+  /* ---------- form card ---------- */
+  form {
+    background: #fff;
+    padding: 28px;
+    border-radius: 12px;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.08);
+    text-align: left;
+  }
+
+  label {
+    display: block;
+    margin: 14px 0 4px;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  label:first-of-type { margin-top: 0; }
+
+  input[type="url"],
+  input[type="text"] {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+
+  .field-error {
+    color: var(--error);
+    font-size: 0.8rem;
+    margin-top: 4px;
+    min-height: 1em;
+  }
+
+  button {
+    border: 0;
+    border-radius: 8px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  button:hover { background: var(--primary-dark); }
+  button:disabled { background: #93b4f5; cursor: not-allowed; }
+
+  #submit-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+  }
+
+  #message {
+    margin-top: 14px;
+    font-size: 0.9rem;
+    color: var(--error);
+  }
+
+  /* ---------- result box ---------- */
+  #result {
+    background: #fff;
+    margin-top: 24px;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.08);
+    border-left: 4px solid var(--success);
+    text-align: left;
+  }
+
+  #result p {
+    margin: 0 0 10px;
+    font-weight: 500;
+    color: var(--success);
+  }
+
+  #short-url {
+    width: calc(100% - 90px);
+    padding: 11px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 1rem;
+    background: #f9fafb;
+    vertical-align: middle;
+  }
+
+  #copy-btn {
+    padding: 11px 16px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* ---------- footer ---------- */
+  footer {
+    text-align: center;
+    padding: 18px;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  footer p { margin: 0; }
+
+  /* ---------- small screens ---------- */
+  @media (max-width: 480px) {
+    main { padding: 28px 12px; }
+    main h2 { font-size: 1.5rem; }
+    form { padding: 20px; }
+    #short-url { width: 100%; margin-bottom: 8px; }
+    #copy-btn { width: 100%; margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>MyShort</h1>
+    <nav>
+      <button type="button" id="logout-btn" onclick="logout()">Log out</button>
+    </nav>
+  </header>
+
+  <main>
+    <h2>Shorten your long links</h2>
+    <p>Paste a long URL below and get a short link you can share.</p>
+
+    <form id="shorten-form" method="POST">
+      <label for="original_url">Long URL</label>
+      <input type="url" id="original_url" name="original_url" placeholder="https://example.com/very/long/link" required>
+      <div class="field-error" data-for="original_url"></div>
+      <button type="submit" id="submit-btn">Shorten</button>
+      <div id="message"></div>
+    </form>
+
+    <div id="result" style="display:none;">
+      <p>Your short link:</p>
+      <input type="text" id="short-url" readonly>
+      <button type="button" id="copy-btn">Copy</button>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; MyShort</p>
+  </footer>
+  <script src="{% static 'js/api.js' %}">
+  </script>
+  {% load static %}
+
+<script src="{% static 'js/api.js' %}"></script>
+<script>
+  const form = document.getElementById("shorten-form");
+  const btn = document.getElementById("submit-btn");
+  const message = document.getElementById("message");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    message.textContent = "";
+    document.querySelectorAll(".field-error").forEach(el => el.textContent = "");
+
+    btn.disabled = true;
+    btn.textContent = "Shortening...";
+
+    try {
+      const res = await apiFetch("/api/links/", {
+        method: "POST",
+        body: JSON.stringify({
+          original_url: document.getElementById("original_url").value,
+        }),
+      });
+
+      const data = await res.json();
+      console.log(res.status, data);
+
+      if (res.status === 201) {
+        message.style.color = "green";
+        message.textContent = "Short link created: " + data.short_url;
+        form.reset();
+      } else {
+        message.style.color = "red";
+        for (const field in data) {
+          const text = Array.isArray(data[field]) ? data[field].join(" ") : data[field];
+          const box = document.querySelector(`.field-error[data-for="${field}"]`);
+          if (box) {
+            box.style.color = "red";
+            box.textContent = text;
+          } else {
+            message.textContent += text + " ";
+          }
+        }
+      }
+    } catch (err) {
+      message.style.color = "red";
+      message.textContent = "Could not reach the server. Please try again.";
+    }
+
+    btn.disabled = false;
+    btn.textContent = "Shorten";
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in</title>
+  <style>
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: system-ui, sans-serif;
+    background: #f3f4f6;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  h1 {
+    margin: 0 0 20px;
+    font-size: 1.5rem;
+  }
+
+  form {
+    background: #fff;
+    width: 100%;
+    max-width: 360px;
+    padding: 28px;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  label {
+    display: block;
+    margin: 14px 0 4px;
+    font-size: 0.9rem;
+  }
+
+  input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1rem;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: #2563eb;
+  }
+
+  .field-error {
+    color: #d93025;
+    font-size: 0.8rem;
+    margin-top: 4px;
+    min-height: 1em;
+  }
+
+  button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 11px;
+    border: 0;
+    border-radius: 6px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  button:hover { background: #1d4ed8; }
+  button:disabled { background: #93b4f5; cursor: not-allowed; }
+
+  #message {
+    margin-top: 14px;
+    font-size: 0.9rem;
+    color: #d93025;
+  }
+
+  p {
+    margin-top: 16px;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+  <h1>Log in</h1>
+
+  <form id="login-form">
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" required>
+    <div class="field-error" data-for="email"></div>
+
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" required>
+    <div class="field-error" data-for="password"></div>
+
+    <button type="submit" id="submit-btn">Log in</button>
+    <div id="message"></div>
+  
+  </form>
+  <a href="{%url 'forgotpws'%}" >forgot password</a>
+
+  <p>Don't have an account? <a href="{%url 'register'%}">Register</a></p>
+
+  <script>
+const form = document.getElementById("login-form");
+const btn = document.getElementById("submit-btn");
+const message = document.getElementById("message");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  message.textContent = "";
+  document.querySelectorAll(".field-error").forEach(el => el.textContent = "");
+
+  btn.disabled = true;
+  btn.textContent = "Logging in...";
+
+  try {
+    const res = await fetch("/auth/jwt/create/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value,
+      }),
+    });
+
+    const result = await res.json();
+
+    if (res.ok) {
+      localStorage.setItem("access", result.access);
+      localStorage.setItem("refresh", result.refresh);
+      window.location.href = "{%url 'home'%}";
+      return;
+    }
+
+    // 401 gives { "detail": "..." }, 400 gives { "email": ["..."] }
+    for (const field in result) {
+      const text = Array.isArray(result[field]) ? result[field].join(" ") : result[field];
+      const box = document.querySelector(`.field-error[data-for="${field}"]`);
+      if (box) {
+        box.textContent = text;
+      } else {
+        message.textContent += text + " ";
+      }
+    }
+  } catch (err) {
+    message.textContent = "Could not reach the server. Please try again.";
+  }
+
+  btn.disabled = false;
+  btn.textContent = "Log in";
+});
+</script>
+</body>
+</html>

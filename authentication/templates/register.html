@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f3f4f6;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card {
+      background: #fff;
+      width: 100%;
+      max-width: 380px;
+      padding: 28px;
+      border-radius: 10px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.08);
+    }
+    h1 { margin: 0 0 20px; font-size: 1.4rem; }
+    label { display: block; margin: 14px 0 4px; font-size: .9rem; }
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+    input.invalid { border-color: #d93025; }
+    .field-error { color: #d93025; font-size: .8rem; margin-top: 4px; min-height: 1em; }
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 11px;
+      border: 0;
+      border-radius: 6px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:disabled { background: #93b4f5; cursor: not-allowed; }
+    #message { margin-top: 16px; font-size: .9rem; }
+    #message.error { color: #d93025; }
+    #message.success { color: #188038; }
+    .footer { margin-top: 16px; font-size: .85rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Create account</h1>
+
+   <form id="register-form">
+  <label for="username">Username</label>
+  <input type="text" id="username" name="username" required>
+  <div class="field-error" data-for="username"></div>
+
+  <label for="email">Email</label>
+  <input type="email" id="email" name="email" required>
+  <div class="field-error" data-for="email"></div>
+
+  <label for="password">Password</label>
+  <input type="password" id="password" name="password" required>
+  <div class="field-error" data-for="password"></div>
+
+  <label for="re_password">Confirm password</label>
+  <input type="password" id="re_password" name="re_password" required>
+  <div class="field-error" data-for="re_password"></div>
+
+  <button type="submit" id="submit-btn">Register</button>
+  <div id="message"></div>
+</form>
+
+    <div class="footer">Already have an account? <a href="{%url 'login'%}">Log in</a></div>
+  </div>
+
+ <script>
+const form = document.getElementById("register-form");
+const btn = document.getElementById("submit-btn");
+const message = document.getElementById("message");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  // clear old messages
+  message.textContent = "";
+  document.querySelectorAll(".field-error").forEach(el => el.textContent = "");
+
+  // instant feedback, before the request starts
+  btn.disabled = true;
+  btn.textContent = "Creating account...";
+
+  const data = {
+    username: document.getElementById("username").value,
+    email: document.getElementById("email").value,
+    password: document.getElementById("password").value,
+    re_password: document.getElementById("re_password").value,
+  };
+
+  try {
+    const res = await fetch("/auth/users/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+
+    if (res.status === 201) {
+      message.style.color = "green";
+      message.textContent = "Account created. Check your email for the activation link.";
+      btn.style.display = "none";
+      return;
+    }
+
+    const result = await res.json();
+
+    message.style.color = "red";
+    for (const field in result) {
+      const box = document.querySelector(`.field-error[data-for="${field}"]`);
+      const text = Array.isArray(result[field]) ? result[field].join(" ") : result[field];
+      if (box) {
+        box.style.color = "red";
+        box.textContent = text;
+      } else {
+        message.textContent += text + " ";   // errors with no matching box, like non_field_errors
+      }
+    }
+  } catch (err) {
+    message.style.color = "red";
+    message.textContent = "Could not reach the server. Please try again.";
+  }
+
+  // only reached when something failed
+  btn.disabled = false;
+  btn.textContent = "Register";
+});
+</script>
+</body>
+</html>

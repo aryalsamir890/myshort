@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reset password</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f3f4f6;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-size: 1.5rem;
+    }
+
+    form {
+      background: #fff;
+      width: 100%;
+      max-width: 360px;
+      padding: 28px;
+      border-radius: 10px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    label {
+      display: block;
+      margin: 14px 0 4px;
+      font-size: 0.9rem;
+    }
+
+    label:first-of-type { margin-top: 0; }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+
+    .field-error {
+      color: #d93025;
+      font-size: 0.8rem;
+      margin-top: 4px;
+      min-height: 1em;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 11px;
+      border: 0;
+      border-radius: 6px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    button:hover { background: #1d4ed8; }
+    button:disabled { background: #93b4f5; cursor: not-allowed; }
+
+    #message {
+      margin-top: 14px;
+      font-size: 0.9rem;
+    }
+
+    #login-link {
+      margin-top: 16px;
+      font-size: 0.9rem;
+    }
+
+    a { color: #2563eb; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <h1>Set a new password</h1>
+
+  <form id="reset-confirm-form">
+    <label for="new_password">New password</label>
+    <input type="password" id="new_password" name="new_password" required>
+    <div class="field-error" data-for="new_password"></div>
+
+    <label for="re_new_password">Confirm new password</label>
+    <input type="password" id="re_new_password" name="re_new_password" required>
+    <div class="field-error" data-for="re_new_password"></div>
+
+    <button type="submit" id="submit-btn">Change password</button>
+    <div id="message"></div>
+  </form>
+
+  <p id="login-link" style="display:none;"><a href="{%url 'login'%}">Go to log in</a></p>
+
+  <script>
+    // URL looks like /password-reset/<uid>/<token>/
+    const [, , uid, token] = window.location.pathname.split("/");
+
+    const form = document.getElementById("reset-confirm-form");
+    const btn = document.getElementById("submit-btn");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      message.textContent = "";
+      document.querySelectorAll(".field-error").forEach(el => el.textContent = "");
+
+      const new_password = document.getElementById("new_password").value;
+      const re_new_password = document.getElementById("re_new_password").value;
+
+      btn.disabled = true;
+      btn.textContent = "Changing...";
+
+      try {
+        const res = await fetch("/auth/users/reset_password_confirm/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ uid, token, new_password, re_new_password }),
+        });
+
+        if (res.status === 204) {
+          message.style.color = "green";
+          message.textContent = "Password changed successfully. You can log in now.";
+          form.querySelectorAll("input").forEach(el => el.style.display = "none");
+          form.querySelectorAll("label").forEach(el => el.style.display = "none");
+          btn.style.display = "none";
+          document.getElementById("login-link").style.display = "block";
+          return;
+        }
+
+        // errors like { "new_password": ["..."], "token": ["Invalid token for given user."] }
+        const result = await res.json();
+        message.style.color = "red";
+        for (const field in result) {
+          const text = Array.isArray(result[field]) ? result[field].join(" ") : result[field];
+          const box = document.querySelector(`.field-error[data-for="${field}"]`);
+          if (box) {
+            box.style.color = "red";
+            box.textContent = text;
+          } else {
+            message.textContent += text + " ";   // uid, token, non_field_errors
+          }
+        }
+      } catch (err) {
+        message.style.color = "red";
+        message.textContent = "Could not reach the server. Please try again.";
+      }
+
+      btn.disabled = false;
+      btn.textContent = "Change password";
+    });
+  </script>
+</body>
+</html>
