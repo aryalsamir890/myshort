@@ -44,7 +44,6 @@ INSTALLED_APPS = [
     'djoser',
     'authentication',
     'dashboard',
-    
     'rest_framework_simplejwt',
 ]
 
@@ -92,10 +91,6 @@ AUTH_USER_MODEL ="authentication.user"
 
 
 
-SOCIAL_AUTH_GOOGLE_OAUTH2_KEY = config("GOOGLE_CLIENT_ID")
-SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = config("GOOGLE_CLIENT_SECRET")
-
-
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
@@ -140,6 +135,14 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "3/min",
+        "user": "10/min",
+    },
 }
 
 SIMPLE_JWT = {
@@ -148,17 +151,29 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
 }
 
+
+
 DJOSER = {
     "LOGIN_FIELD":"email",
     "USER_CREATE_PASSWORD_RETYPE": True,
     "SEND_ACTIVATION_EMAIL": True,
     "ACTIVATION_URL": "activate/{uid}/{token}",
     "PASSWORD_RESET_CONFIRM_URL": "password-reset/{uid}/{token}",
+
     
 }
 
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": "redis://127.0.0.1:6379/1",
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+        },
+    }
+}
+
 STATIC_URL="static/"
-STATICFILES_DIRS=[os.path.join(BASE_DIR,'static')]
 
 DOMAIN = "localhost:8000"
 SITE_NAME = "MyShort"
@@ -168,3 +183,8 @@ ANYMAIL = {
     'BREVO_API_KEY': config('BREVO_API_KEY'),
 }
 DEFAULT_FROM_EMAIL = 'admin@aryalsamir2064.com.np'
+# Celery Configuration Options
+# celert settings 
+CELERY_TIMEZONE='Asia/Kathmandu'
+CELERY_BROKER_URL = 'redis://localhost:6379/0'
+CELERY_RESULT_BACKEND='redis://localhost:6379/0'

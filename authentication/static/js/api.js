@@ -50,3 +50,7 @@ function logout() {
   localStorage.removeItem("refresh");
   window.location.href = "/auth/login/";
 }
+
+function buildShortUrl(code) {
+  return window.location.origin + "/" + code;
+}

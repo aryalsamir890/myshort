@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -141,5 +142,7 @@ form.addEventListener("submit", async (e) => {
   btn.textContent = "Register";
 });
 </script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="{% static 'js/google-auth.js' %}" defer></script>
 </body>
 </html>

@@ -17,15 +17,14 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path,include
 from authentication.views import activate,resetpws
+from dashboard.views import redirectview
 
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('auth/', include('authentication.urls')),
-
     path('home/', include('dashboard.urls')),
+    path('<str:code>/',redirectview.as_view(),name='redirect'),
     path('activate/<str:uid>/<str:token>/',activate,name="activate"),
     path('password-reset/<str:uid>/<str:token>/',resetpws,name="resetpws"),
-
-
 ]

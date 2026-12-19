@@ -1,0 +1,435 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your Links</title>
+  <style>
+    
+    #confirm-dialog {
+  border: 0;
+  border-radius: 14px;
+  padding: 26px 28px;
+  max-width: 360px;
+  width: calc(100% - 32px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  text-align: center;
+}
+
+#confirm-dialog::backdrop {
+  background: rgba(17, 24, 39, 0.5);
+}
+
+#confirm-dialog h3 { margin: 0 0 8px; font-size: 1.2rem; }
+#confirm-dialog p { margin: 0 0 22px; color: #6b7280; font-size: 0.95rem; }
+
+
+.dialog-actions { display: flex; gap: 10px; }
+.dialog-actions button { flex: 1; padding: 10px; font-size: 0.95rem; }
+
+#confirm-cancel { background: #e5e7eb; color: #111827; }
+#confirm-cancel:hover { background: #d1d5db; }
+
+#confirm-ok { background: #d93025; }
+#confirm-ok:hover { background: #b3261e; }
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f3f4f6;
+            --text: #111827;
+            --muted: #6b7280;
+            --error: #d93025;
+            --success: #188038;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: #fff;
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        header h1 { margin: 0; font-size: 1.4rem; color: var(--primary); }
+
+        nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 40px 16px;
+        }
+
+        main h2 { font-size: 1.9rem; margin: 0 0 20px; }
+
+        button {
+            border: 0;
+            border-radius: 8px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        button:hover { background: var(--primary-dark); }
+
+        #your_links {
+            padding: 8px 16px;
+            border: 1px solid #d2f121;
+            border-radius: 6px;
+            background: #13ee5c;
+            color: #110f0f;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        #your_links:hover { background: #48db04; border-color: #1d4ed8; }
+        #your_links:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25); }
+
+        #logout-btn {
+            padding: 8px 16px;
+            border: 1px solid #d93025;
+            border-radius: 6px;
+            background: transparent;
+            color: #d93025;
+            font-size: 0.95rem;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        #logout-btn:hover { background: #d93025; color: #fff; }
+
+        .delete-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border: 1px solid #d93025;
+            border-radius: 8px;
+            background: transparent;
+            color: #d93025;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.15s, color 0.15s, box-shadow 0.15s, transform 0.1s;
+        }
+
+        .delete-btn::before { content: "🗑"; font-size: 0.95rem; }
+        .delete-btn:hover { background: #d93025; color: #fff; box-shadow: 0 4px 10px rgba(217, 48, 37, 0.25); }
+        .delete-btn:active { transform: scale(0.97); }
+        .delete-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.25); }
+        .delete-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+        .link-card {
+            display: grid;
+            gap: 14px;
+            background: #fff;
+            padding: 20px 22px;
+            margin-bottom: 16px;
+            border-radius: 12px;
+            box-shadow: 0 2px 14px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid var(--success);
+        }
+
+        .link-card.inactive { border-left-color: #b6bcc6; background: #fafafa; }
+        .link-card.inactive .short-url { color: var(--muted); text-decoration: line-through; }
+
+        .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .meta { font-size: 0.8rem; color: var(--muted); }
+
+        .row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .row-label { flex: 0 0 74px; font-size: 0.8rem; color: var(--muted); }
+
+        .short-url { font-weight: 600; color: var(--primary); text-decoration: none; word-break: break-all; }
+        .original-url { word-break: break-all; }
+
+        .copy-btn { margin-left: auto; padding: 8px 16px; font-size: 0.9rem; }
+        .copy-btn.copied { background: var(--success); }
+
+        .status-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            inset: 0;
+            cursor: pointer;
+            background: #b6bcc6;
+            border-radius: 24px;
+            transition: background 0.2s;
+        }
+
+        .slider::before {
+            content: "";
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 3px;
+            top: 3px;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+
+        .switch input:checked + .slider { background: var(--success); }
+        .switch input:checked + .slider::before { transform: translateX(20px); }
+        .switch input:focus-visible + .slider { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25); }
+
+        .empty {
+            background: #fff;
+            padding: 32px;
+            text-align: center;
+            color: var(--muted);
+            border-radius: 12px;
+            box-shadow: 0 2px 14px rgba(0, 0, 0, 0.08);
+        }
+
+        .empty.error { color: var(--error); }
+
+        footer { text-align: center; padding: 18px; color: var(--muted); font-size: 0.85rem; }
+        footer p { margin: 0; }
+
+        @media (max-width: 480px) {
+            main { padding: 28px 12px; }
+            main h2 { font-size: 1.5rem; }
+            .row { flex-wrap: wrap; }
+            .row-label { flex-basis: 100%; }
+            .copy-btn { margin-left: 0; width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+
+  <header>
+   <a href="{% url 'home' %}" style="text-decoration: none;"><h1>MyShort</h1></a>
+    <nav>
+      <a href="{% url 'links' %}" id="your_links" style="text-decoration: none;">Your Links</a>
+      <button type="button" id="logout-btn">Log out</button>
+    </nav>
+  </header>
+
+  <main>
+    <h2>Your links</h2>
+
+    <div id="links">
+
+      <!-- Card 1: active link (hardcoded sample data) -->
+      <article class="link-card">
+        <div class="card-top">
+          <span class="meta">Created At: Dec 14, 2026, 10:15 AM</span>
+          <label>
+            <span class="status-text">Active</span>
+            <span class="switch">
+              <input type="checkbox" class="status-toggle" data-code="aX9k2Q" checked>
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="row">
+          <span class="row-label">Short link</span>
+          <a class="short-url" href="http://localhost:8000/aX9k2Q" target="_blank" rel="noopener">http://localhost:8000/aX9k2Q</a>
+          <button type="button" class="copy-btn">Copy</button>
+        </div>
+
+        <div class="row">
+          <span class="row-label">Original</span>
+          <span class="original-url">https://www.example.com/blog/2026/12/how-to-learn-django-rest-framework</span>
+          
+        </div>
+        <div class="row">
+  <span class="row-label">Clicks-count</span>
+  <span class="click-count">0</span>
+</div>
+
+        <div class="row" style="display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+  <button type="button" class="delete-btn" data-code="aX9k2Q">Delete</button>
+  <button type="button" class="qr-btn" data-code="aX9k2Q">Show QR</button>
+</div>
+      </article>
+    </div>
+
+    <div id="links-message"></div>
+  </main>
+
+  <footer>
+    <p>&copy; MyShort</p>
+  </footer>
+<script src="{% static 'js/api.js' %}"></script>
+<script>
+  const container = document.getElementById("links");
+  const msg = document.getElementById("links-message");
+
+  // keep the first hardcoded card as the layout to copy, then empty the container
+  const cardTemplate = container.querySelector(".link-card").cloneNode(true);
+  container.innerHTML = "";
+
+  function askConfirm() {
+  return new Promise(function (resolve) {
+    const dlg = document.getElementById("confirm-dialog");
+    const ok = document.getElementById("confirm-ok");
+    const cancel = document.getElementById("confirm-cancel");
+
+    function close(answer) {
+      dlg.close();
+      ok.onclick = null;
+      cancel.onclick = null;
+      resolve(answer);
+    }
+
+    ok.onclick = function () { close(true); };
+    cancel.onclick = function () { close(false); };
+    dlg.addEventListener("cancel", function () { resolve(false); }, { once: true });  // Esc key
+
+    dlg.showModal();
+  });
+}
+
+  function fillCard(link) {
+    const card = cardTemplate.cloneNode(true);
+
+    const shortUrl = window.location.origin + "/" + link.code;
+
+    // date
+    card.querySelector(".meta").textContent =
+      "Created At: " + new Date(link.created_at).toLocaleString();
+
+    // short link
+    const a = card.querySelector(".short-url");
+    a.href = shortUrl;
+    a.textContent = shortUrl;
+
+    // original url (textContent keeps it safe)
+    card.querySelector(".original-url").textContent = link.original_url;
+    card.querySelector(".click-count").textContent = link.clicks;
+
+    // active state
+    const box = card.querySelector(".status-toggle");
+    const statusText = card.querySelector(".status-text");
+    box.checked = link.is_active;
+    box.dataset.code = link.code;
+    statusText.textContent = link.is_active ? "Active" : "Inactive";
+    card.classList.toggle("inactive", !link.is_active);
+
+    // delete button
+    const delBtn = card.querySelector(".delete-btn");
+    delBtn.dataset.code = link.code;
+    delBtn.disabled = false;
+
+    // ---- copy ----
+    const copyBtn = card.querySelector(".copy-btn");
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(shortUrl);
+        copyBtn.textContent = "Copied";
+      } catch (e) {
+        copyBtn.textContent = "Copy failed";
+      }
+      setTimeout(() => copyBtn.textContent = "Copy", 1500);
+    });
+
+    // ---- toggle ----
+    box.addEventListener("change", async () => {
+      const wanted = box.checked;
+      try {
+        const res = await apiFetch("/home/your_links/" + link.code + "/", {
+          method: "PATCH",
+          body: JSON.stringify({ active: wanted }),
+        });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        box.checked = data.active;
+        statusText.textContent = data.active ? "Active" : "Inactive";
+        card.classList.toggle("inactive", !data.active);
+      } catch (e) {
+        box.checked = !wanted;
+        statusText.textContent = box.checked ? "Active" : "Inactive";
+      }
+    });
+
+    // ---- delete ----
+    delBtn.addEventListener("click", async () => {
+if (!(await askConfirm())) return;      delBtn.disabled = true;
+      try {
+        const res = await apiFetch("/home/your_links/" + link.code + "/", { method: "DELETE" });
+        if (!res.ok) throw new Error();
+        card.remove();
+        if (!container.children.length) msg.textContent = "You have no links yet.";
+      } catch (e) {
+        delBtn.disabled = false;
+        alert("Could not delete the link. Please try again.");
+      }
+    });
+        // ---- QR ----
+    const qrBtn = card.querySelector(".qr-btn");
+
+    if (!link.is_active) {
+      qrBtn.style.display = "none";
+    }
+
+    qrBtn.addEventListener("click", () => {
+      const img = document.createElement("img");
+      img.width = 120;
+      img.height = 120;
+      img.alt = "QR code";
+      img.src = "/home/qr/" + link.code + "/";
+      qrBtn.replaceWith(img);
+    });
+
+    return card;
+  }
+
+  async function loadLinks() {
+    msg.textContent = "Loading...";
+    try {
+      const res = await apiFetch("/home/your_links/");     // GET with the JWT header
+      if (!res.ok) throw new Error();
+      const links = await res.json();
+
+      container.innerHTML = "";
+      msg.textContent = links.length ? "" : "You have no links yet.";
+      links.forEach(link => container.appendChild(fillCard(link)));
+    } catch (e) {
+      msg.textContent = "Could not load your links. Please try again.";
+    }
+  }
+  loadLinks();
+</script>
+<dialog id="confirm-dialog">
+  <h3>Delete this link?</h3>
+  <p>This action cannot be undone.</p>
+  <div class="dialog-actions">
+    <button type="button" id="confirm-cancel">Cancel</button>
+    <button type="button" id="confirm-ok">Delete</button>
+  </div>
+</dialog>
+</body>
+</html>

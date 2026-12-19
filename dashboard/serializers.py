@@ -5,5 +5,5 @@ from .models import url
 class urlserializer(serializers.ModelSerializer):
     class Meta:
         model=url
-        fields='__all__'
-        
+        fields = ["code", "original_url","clicks", "is_active", "created_at"]
+        read_only_fields = ["code", "created_at",'clicks']

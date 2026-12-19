@@ -4,7 +4,6 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
 )
 from .views import register,login,forgotpws
-
 urlpatterns = [
     path('register/',register,name='register'),
     path("", include("djoser.urls")),       # register, activate, me, reset password

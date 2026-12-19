@@ -7,4 +7,5 @@ class url(models.Model):
     created_at=models.DateTimeField(auto_now_add=True)
     original_url=models.URLField(max_length=2050)
     is_active=models.BooleanField(default=True)
+    clicks=models.PositiveIntegerField(default=0)
     

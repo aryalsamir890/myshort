@@ -177,11 +177,32 @@
     font-weight: 500;
     color: var(--success);
   }
+  #your_links {
+    padding: 8px 16px;
+    border: 1px solid #d2f121;
+    border-radius: 6px;
+    background: #13ee5c;
+    color: #110f0f;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  #your_links:hover {
+    background: #48db04;
+    border-color: #1d4ed8;
+  }
+
+  #your_links:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+  }
 
   #short-url {
     width: calc(100% - 90px);
     padding: 11px 12px;
-    border: 1px solid #d1d5db;
+    border: 1px solid hwb(352 4% 17%);
     border-radius: 8px;
     font-size: 1rem;
     background: #f9fafb;
@@ -192,6 +213,13 @@
     padding: 11px 16px;
     margin-left: 6px;
     vertical-align: middle;
+  }
+    .result-row { display:flex; align-items:flex-start; gap:16px; margin-top:12px; }
+  .result-row #result { flex:1 1 0; min-width:0; margin-top:12px; }
+  .result-row #qr-box { flex:0 0 120px; text-align:center; margin-top:12px; }
+  @media (max-width:480px) {
+    .result-row { flex-direction:column; align-items:stretch; }
+    .result-row #qr-box { align-self:center; }
   }
 
   /* ---------- footer ---------- */
@@ -218,53 +246,74 @@
   <header>
     <h1>MyShort</h1>
     <nav>
-      <button type="button" id="logout-btn" onclick="logout()">Log out</button>
+      <a href="{%url 'links'%}"><button type="button" id="your_links">Your Links</button></a>
+      <button type="button" id="logout-btn" onclick="logout()" >Log out</button>
     </nav>
+
   </header>
 
-  <main>
-    <h2>Shorten your long links</h2>
-    <p>Paste a long URL below and get a short link you can share.</p>
+ <main>
+  <h2>Shorten your long links</h2>
+  <p>Paste a long URL below and get a short link you can share.</p>
 
-    <form id="shorten-form" method="POST">
-      <label for="original_url">Long URL</label>
-      <input type="url" id="original_url" name="original_url" placeholder="https://example.com/very/long/link" required>
-      <div class="field-error" data-for="original_url"></div>
-      <button type="submit" id="submit-btn">Shorten</button>
-      <div id="message"></div>
-    </form>
+  <form id="shorten-form" method="POST">
+    <label for="original_url">Long URL</label>
+    <input type="url" id="original_url" name="original_url" placeholder="https://example.com/very/long/link" required>
+    <div class="field-error" data-for="original_url"></div>
+    <button type="submit" id="submit-btn">Shorten</button>
+    <div id="message"></div>
+  </form>
 
+   <div class="result-row">
     <div id="result" style="display:none;">
       <p>Your short link:</p>
       <input type="text" id="short-url" readonly>
       <button type="button" id="copy-btn">Copy</button>
     </div>
-  </main>
+
+    <div id="qr-box" style="display:none;">
+      <img id="qr-img" alt="QR code for your short link"
+           style="width:120px; height:120px; display:block; margin:0 auto;">
+      <a id="qr-download" download="qr.png" style="font-size:13px;">Download QR</a>
+    </div>
+  </div>
+</main>
 
   <footer>
     <p>&copy; MyShort</p>
   </footer>
   <script src="{% static 'js/api.js' %}">
   </script>
-  {% load static %}
-
-<script src="{% static 'js/api.js' %}"></script>
 <script>
+    function isLoggedIn() {
+    return !!localStorage.getItem("access");
+  }
+
+  function updateAuthUI() {
+    document.getElementById("logout-btn").hidden = !isLoggedIn();
+    document.getElementById("login-link").hidden = isLoggedIn();
+  }
+
+  document.addEventListener("DOMContentLoaded", updateAuthUI);
   const form = document.getElementById("shorten-form");
   const btn = document.getElementById("submit-btn");
   const message = document.getElementById("message");
+  const result = document.getElementById("result");
+  const shortUrlBox = document.getElementById("short-url");
+  const copyBtn = document.getElementById("copy-btn");
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
     message.textContent = "";
+    result.style.display = "none";
     document.querySelectorAll(".field-error").forEach(el => el.textContent = "");
 
     btn.disabled = true;
     btn.textContent = "Shortening...";
 
     try {
-      const res = await apiFetch("/api/links/", {
+      const res = await apiFetch("{%url 'shorturl'%}", {
         method: "POST",
         body: JSON.stringify({
           original_url: document.getElementById("original_url").value,
@@ -272,11 +321,14 @@
       });
 
       const data = await res.json();
-      console.log(res.status, data);
 
       if (res.status === 201) {
-        message.style.color = "green";
-        message.textContent = "Short link created: " + data.short_url;
+        shortUrlBox.value = buildShortUrl(data.code);
+        result.style.display = "block";
+        copyBtn.textContent = "Copy";
+        document.getElementById("qr-img").src = "/home/qr/" + data.code + "/";
+        document.getElementById("qr-download").href = "/home/qr/" + data.code + "/";
+        document.getElementById("qr-box").style.display = "block";
         form.reset();
       } else {
         message.style.color = "red";
@@ -298,6 +350,17 @@
 
     btn.disabled = false;
     btn.textContent = "Shorten";
+  });
+
+  copyBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(shortUrlBox.value);
+      copyBtn.textContent = "Copied!";
+    } catch (err) {
+      shortUrlBox.select();            // fallback: select the text so the user can press Ctrl+C
+      copyBtn.textContent = "Press Ctrl+C";
+    }
+    setTimeout(() => copyBtn.textContent = "Copy", 2000);
   });
 </script>
 </body>
