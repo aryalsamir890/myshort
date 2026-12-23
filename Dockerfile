@@ -10,4 +10,4 @@ COPY . .
 
 EXPOSE 8000
 
-CMD ["gunicorn", "shortner.wsgi:application", "--bind", "0.0.0.0:8000"]
+CMD python manage.py migrate && python manage.py collectstatic --noinput && gunicorn shortner.wsgi:application --bind 0.0.0.0:${PORT:-8000}
