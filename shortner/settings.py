@@ -159,6 +159,7 @@ SIMPLE_JWT = {
 
 
 DJOSER = {
+    "PROTOCOL": "https",
     "LOGIN_FIELD":"email",
     "USER_CREATE_PASSWORD_RETYPE": True,
     "SEND_ACTIVATION_EMAIL": True,
@@ -185,7 +186,7 @@ CELERY_BROKER_URL = f"{REDIS_URL}/0"
 CELERY_TASK_IGNORE_RESULT = True
 
 
-DOMAIN = "localhost:8000"
+DOMAIN = config("DOMAIN", default="localhost:8000")
 SITE_NAME = "MyShort"
 PASSWORD_RESET_TIMEOUT = 60 * 5   # 5 minutes
 EMAIL_BACKEND = 'anymail.backends.brevo.EmailBackend'
