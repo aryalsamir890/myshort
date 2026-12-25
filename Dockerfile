@@ -10,4 +10,4 @@ COPY . .
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "python manage.py migrate && (python manage.py createsuperuser --noinput || true) && python manage.py collectstatic --noinput && gunicorn shortner.wsgi:application --bind 0.0.0.0:${PORT:-8000}"]
+CMD ["sh", "-c", "python manage.py migrate && python manage.py collectstatic --noinput && (celery -A shortner worker --beat -l info --pool=solo -s /tmp/celerybeat-schedule &) && exec gunicorn shortner.wsgi:application --bind 0.0.0.0:${PORT:-8000}"]
