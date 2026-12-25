@@ -239,9 +239,9 @@
   <main>
     <h2>Your links</h2>
 
-    <div id="links">
+        <div id="links"></div>
 
-      <!-- Card 1: active link (hardcoded sample data) -->
+    <template id="card-template">
       <article class="link-card">
         <div class="card-top">
           <span class="meta">Created At: Dec 14, 2026, 10:15 AM</span>
@@ -263,21 +263,21 @@
         <div class="row">
           <span class="row-label">Original</span>
           <span class="original-url">https://www.example.com/blog/2026/12/how-to-learn-django-rest-framework</span>
-          
         </div>
+
         <div class="row">
-  <span class="row-label">Clicks-count</span>
-  <span class="click-count">0</span>
-</div>
+          <span class="row-label">Clicks-count</span>
+          <span class="click-count">0</span>
+        </div>
 
         <div class="row" style="display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between;">
-  <button type="button" class="delete-btn" data-code="aX9k2Q">Delete</button>
-  <button type="button" class="qr-btn" data-code="aX9k2Q">Show QR</button>
-</div>
+          <button type="button" class="delete-btn" data-code="aX9k2Q">Delete</button>
+          <button type="button" class="qr-btn" data-code="aX9k2Q">Show QR</button>
+        </div>
       </article>
-    </div>
+    </template>
 
-    <div id="links-message"></div>
+       <div id="links-message">Loading...</div>
   </main>
 
   <footer>
@@ -289,8 +289,7 @@
   const msg = document.getElementById("links-message");
 
   // keep the first hardcoded card as the layout to copy, then empty the container
-  const cardTemplate = container.querySelector(".link-card").cloneNode(true);
-  container.innerHTML = "";
+   const cardTemplate = document.getElementById("card-template").content.querySelector(".link-card");
 
   function askConfirm() {
   return new Promise(function (resolve) {
